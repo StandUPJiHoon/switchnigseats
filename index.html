@@ -11,8 +11,8 @@
         .desk-slot { transition: all 0.2s ease; }
         .desk-active { cursor: pointer; }
         .desk-active:hover { transform: translateY(-2px); border-color: #3b82f6; }
-        .desk-design-mode { cursor: crosshair; }
-        .desk-design-mode:hover { background-color: #e2e8f0; border-color: #94a3b8; }
+        .desk-design-mode { cursor: crosshair; outline: 2px dashed #fb923c; outline-offset: -4px; }
+        .desk-design-mode:hover { background-color: #ffedd5; border-color: #fb923c; }
         
         .shuffling { animation: shake 0.15s infinite; }
         @keyframes shake {
@@ -22,7 +22,15 @@
             100% { transform: rotate(0deg); }
         }
         .modal-bg { background-color: rgba(0,0,0,0.5); }
-        .view-transition { transition: opacity tour 0.4s ease-in-out; }
+        .view-transition { transition: opacity 0.4s ease-in-out; }
+
+        /* 디자인 모드 시 시각적 효과 */
+        .design-active-border { animation: border-pulse 2s infinite; }
+        @keyframes border-pulse {
+            0 { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(251, 146, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0); }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8 text-slate-800">
@@ -30,7 +38,6 @@
         
         <!-- [관리자 화면 (Teacher View)] -->
         <div id="teacherView" class="view-transition opacity-100">
-            <!-- 사용 설명서 섹션 -->
             <header class="mb-8 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                 <h1 class="text-3xl font-bold text-slate-800 flex items-center gap-2">
                     🏫 스마트 자리 배치 <span class="text-blue-600 text-lg font-medium">made by 스탠드업지훈</span>
@@ -39,7 +46,7 @@
                     <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
                         <strong class="text-blue-700 block mb-1 text-base">1. 교실 책상 디자인</strong>
                         <ul class="list-disc ml-5 text-slate-600 space-y-1">
-                            <li>학생 수를 정하고 교실 디자인 모드나 템플릿으로 책상을 배치하세요.</li>
+                            <li>학생 수를 정하고 책상 배열 자유 설정 모드(디자인 모드)나 템플릿으로 책상을 배치하세요.</li>
                         </ul>
                     </div>
                     <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
@@ -60,7 +67,7 @@
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- 왼쪽 패널: 설정 및 명단 -->
+                <!-- 왼쪽 패널 -->
                 <div class="lg:col-span-4 space-y-6">
                     <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                         <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">🛠️ 설정 및 디자인</h2>
@@ -68,24 +75,29 @@
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-medium text-slate-500 mb-1">전체 학생 수</label>
-                                    <input type="number" id="studentCount" value="20" min="1" max="50" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <input type="number" id="studentCount" value="20" min="1" max="50" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-bold text-blue-600">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-medium text-slate-500 mb-1">캔버스 가로(열)</label>
                                     <input type="number" id="gridCols" value="8" min="4" max="12" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                                 </div>
                             </div>
+                            <!-- 적용 버튼 -->
+                            <button onclick="applySettings()" class="w-full bg-slate-100 text-slate-700 py-2 rounded-xl hover:bg-slate-200 transition font-bold border border-slate-300">
+                                위 설정 적용하기
+                            </button>
+
                             <div class="pt-2">
                                 <label class="block text-xs font-medium text-slate-500 mb-2">빠른 레이아웃 선택</label>
                                 <div class="grid grid-cols-4 gap-2">
                                     <button onclick="applyTemplate('single')" class="py-2 px-1 bg-slate-100 rounded-lg text-xs hover:bg-slate-200 transition">🧍 1인</button>
                                     <button onclick="applyTemplate('pair')" class="py-2 px-1 bg-slate-100 rounded-lg text-xs hover:bg-slate-200 transition">👫 짝꿍</button>
-                                    <button onclick="applyTemplate('u-shape')" class="py-2 px-1 bg-slate-100 rounded-lg text-xs hover:bg-slate-200 transition">🪣 U자형</button>
+                                    <button onclick="applyTemplate('u-shape')" class="py-2 px-1 bg-slate-100 rounded-lg text-xs hover:bg-slate-200 transition">🧲 U자형</button>
                                     <button onclick="applyTemplate('d-shape')" class="py-2 px-1 bg-slate-100 rounded-lg text-xs hover:bg-slate-200 transition">🔋 ㄷ자형</button>
                                 </div>
                             </div>
-                            <button onclick="toggleDesignMode()" id="designModeBtn" class="w-full bg-slate-800 text-white py-3 rounded-xl hover:bg-slate-700 transition flex items-center justify-center gap-2 font-medium">
-                                🎨 교실 디자인 모드 시작
+                            <button onclick="toggleDesignMode()" id="designModeBtn" class="w-full bg-orange-500 text-white py-4 rounded-xl hover:bg-orange-600 transition flex items-center justify-center gap-2 font-bold shadow-md shadow-orange-200">
+                                🛠️ 책상 배열 자유 설정 모드(디자인 모드)
                             </button>
                         </div>
                     </section>
@@ -102,12 +114,12 @@
                     </section>
                 </div>
 
-                <!-- 오른쪽 패널: 교실 그리드 구역 -->
+                <!-- 오른쪽 패널 -->
                 <div id="teacherGridParent" class="lg:col-span-8 space-y-6">
                     <div id="teacherControls" class="flex flex-wrap gap-3">
                         <button onclick="smartArrange()" class="bg-indigo-600 text-white px-5 py-4 rounded-2xl hover:bg-indigo-700 shadow-md flex-1 font-bold transition flex flex-col items-center">
                             <span class="text-lg">✨ 스마트 추천 배치</span>
-                            <span class="text-[10px] font-normal opacity-80">성적/성격 고려 최적 결과</span>
+                            <span class="text-[10px] font-normal opacity-80">성적/성격/기피대상 고려</span>
                         </button>
                         <button onclick="switchToStudentView()" class="bg-rose-500 text-white px-5 py-4 rounded-2xl hover:bg-rose-600 shadow-lg flex-1 font-bold transition flex flex-col items-center">
                             <span class="text-lg">🎬 학생 공개용</span>
@@ -118,13 +130,18 @@
                         </button>
                     </div>
 
-                    <!-- 교실 실제 배치 컨테이너 -->
                     <div id="classroomContainer" class="bg-slate-300 p-8 md:p-12 rounded-[3.5rem] min-h-[650px] flex flex-col items-center shadow-inner relative overflow-hidden transition-all duration-500">
                         <div class="bg-slate-500 text-white px-20 py-4 rounded-b-3xl mb-12 font-bold shadow-xl mt-[-50px] z-10">교 탁 (선생님)</div>
                         <div id="classroomGrid" class="grid gap-4 w-full max-w-5xl"></div>
                         
-                        <div id="designOverlay" class="hidden absolute inset-0 bg-blue-600/10 pointer-events-none flex items-center justify-center">
-                            <div class="bg-blue-600 text-white px-6 py-2 rounded-full font-bold shadow-lg animate-pulse">디자인 모드 활성: 칸을 클릭해 책상을 설치/제거하세요</div>
+                        <!-- 디자인 오버레이 설명 -->
+                        <div id="designOverlay" class="hidden absolute inset-0 bg-orange-500/10 pointer-events-none flex flex-col items-center justify-center gap-3">
+                            <div class="bg-orange-600 text-white px-8 py-3 rounded-full font-bold shadow-lg animate-pulse flex items-center gap-2 text-center">
+                                🚧 설정 모드: 책상 위치를 자유롭게 클릭하세요
+                            </div>
+                            <div class="bg-white/90 text-orange-700 px-4 py-2 rounded-lg text-sm font-bold shadow-md">
+                                💡 책상을 한 번 더 클릭하면 삭제됩니다.
+                            </div>
                         </div>
                         
                         <div id="legendPanel" class="mt-12 flex flex-wrap justify-center gap-6 text-xs font-medium text-slate-600 bg-white/60 backdrop-blur px-6 py-3 rounded-full shadow-sm">
@@ -148,15 +165,11 @@
                     🎲 랜덤으로 자리 이동!
                 </button>
             </div>
-            
-            <!-- 책상 그리드가 여기에 이동되어 나타납니다 -->
             <div id="gridTarget" class="w-full flex justify-center"></div>
-
             <button onclick="switchToTeacherView()" class="mt-16 text-slate-400 hover:text-slate-600 text-sm underline underline-offset-8 transition-colors">
                 관리자 화면으로 돌아가기 (선생님 전용)
             </button>
         </div>
-
     </div>
 
     <!-- 자리 지정 모달 -->
@@ -185,14 +198,46 @@
             applyTemplate('single');
         };
 
+        function applySettings() {
+            initStudents();
+            renderCanvas();
+        }
+
         function initStudents() {
-            const countInput = document.getElementById('studentCount');
-            const count = parseInt(countInput.value) || 20;
+            const countVal = document.getElementById('studentCount').value;
+            const count = parseInt(countVal) || 0;
+            
+            const oldStudents = [...students];
             students = [];
+            
             for (let i = 1; i <= count; i++) {
-                students.push({ id: i, name: `학생 ${i}`, level: 'mid', personality: 'neutral' });
+                const existing = oldStudents.find(s => s.id === i);
+                if (existing) {
+                    students.push(existing);
+                } else {
+                    students.push({ id: i, name: `학생 ${i}`, level: 'mid', personality: 'neutral', avoid: '없음' });
+                }
             }
             renderStudentList();
+            
+            if (activeDeskIndices.length > count) {
+                activeDeskIndices = activeDeskIndices.slice(0, count);
+                const validIndices = new Set(activeDeskIndices);
+                Object.keys(seatMap).forEach(key => {
+                    if (!validIndices.has(parseInt(key))) delete seatMap[key];
+                });
+            } else if (activeDeskIndices.length < count) {
+                const cols = parseInt(document.getElementById('gridCols').value);
+                const totalCells = cols * 8;
+                let i = 0;
+                while (activeDeskIndices.length < count && i < totalCells) {
+                    if (!activeDeskIndices.includes(i)) {
+                        activeDeskIndices.push(i);
+                    }
+                    i++;
+                }
+                activeDeskIndices.sort((a,b) => a - b);
+            }
         }
 
         function renderStudentList() {
@@ -218,6 +263,10 @@
                             <option value="introvert" ${s.personality==='introvert'?'selected':''}>내향</option>
                         </select>
                     </div>
+                    <div class="mt-1 flex flex-col gap-1">
+                         <span class="text-[10px] text-rose-500 font-bold">함께 있으면 안되는 학생:</span>
+                         <input type="text" value="${s.avoid}" onchange="updateStudent(${s.id}, 'avoid', this.value)" placeholder="기피대상 이름" class="text-[10px] w-full border-b border-slate-200 focus:border-rose-400 outline-none pb-1">
+                    </div>
                 `;
                 inputContainer.appendChild(div);
             });
@@ -237,7 +286,7 @@
             const counter = document.getElementById('activeDesksCount');
             if(counter) {
                 counter.innerText = `활성화된 책상: ${active} / ${count}`;
-                counter.className = active === count ? "text-emerald-600 font-bold ml-4" : "text-rose-500 font-bold ml-4";
+                counter.className = active === count ? "text-emerald-600 font-bold ml-4" : "text-rose-500 font-bold ml-4 underline decoration-double";
             }
         }
 
@@ -245,14 +294,18 @@
             isDesignMode = !isDesignMode;
             const btn = document.getElementById('designModeBtn');
             const overlay = document.getElementById('designOverlay');
+            const container = document.getElementById('classroomContainer');
+            
             if (isDesignMode) {
-                btn.innerText = "✅ 디자인 완료 (배치 시작)";
-                btn.className = "w-full bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 shadow-lg transition flex items-center justify-center gap-2 font-medium";
+                btn.innerText = "✅ 디자인 완료 (배치 모드 전환)";
+                btn.className = "w-full bg-emerald-600 text-white py-4 rounded-xl hover:bg-emerald-700 shadow-lg transition flex items-center justify-center gap-2 font-bold";
                 overlay.classList.remove('hidden');
+                container.classList.add('design-active-border');
             } else {
-                btn.innerText = "🎨 교실 디자인 모드 시작";
-                btn.className = "w-full bg-slate-800 text-white py-3 rounded-xl hover:bg-slate-700 transition flex items-center justify-center gap-2 font-medium";
+                btn.innerText = "🛠️ 책상 배열 자유 설정 모드(디자인 모드)";
+                btn.className = "w-full bg-orange-500 text-white py-4 rounded-xl hover:bg-orange-600 transition flex items-center justify-center gap-2 font-bold shadow-md shadow-orange-200";
                 overlay.classList.add('hidden');
+                container.classList.remove('design-active-border');
             }
             renderCanvas();
         }
@@ -284,8 +337,28 @@
                         }
                     }
                 }
-            } else if (type === 'u-shape' || type === 'd-shape') {
-                // 앞쪽 비움(Top empty), 옆과 뒤쪽 채움
+            } else if (type === 'u-shape') {
+                // 곡선형 U자 배치 로직 (더 부드러운 형태)
+                const mid = (cols - 1) / 2;
+                for (let r = 1; r < rows; r++) {
+                    // 아래로 갈수록 중앙으로 모이게 곡률 계산
+                    const offset = Math.max(0, (r - (rows - 3)) * 1.2); 
+                    const leftCol = Math.round(0 + offset);
+                    const rightCol = Math.round((cols - 1) - offset);
+                    
+                    if (r < rows - 1) {
+                        activeDeskIndices.push(r * cols + leftCol);
+                        activeDeskIndices.push(r * cols + rightCol);
+                    } else {
+                        // 맨 뒷줄 (바닥면) 채우기
+                        for (let c = leftCol; c <= rightCol; c++) {
+                            activeDeskIndices.push(r * cols + c);
+                        }
+                    }
+                }
+                activeDeskIndices = [...new Set(activeDeskIndices)].sort((a,b) => a - b).slice(0, count);
+            } else if (type === 'd-shape') {
+                // 기존 ㄷ자형 유지
                 for (let c = 0; c < cols; c++) activeDeskIndices.push((rows-1) * cols + c); 
                 for (let r = 1; r < rows - 1; r++) activeDeskIndices.push(r * cols); 
                 for (let r = 1; r < rows - 1; r++) activeDeskIndices.push(r * cols + (cols - 1)); 
@@ -309,14 +382,14 @@
                 
                 if (isActive) {
                     const student = dataToUse[i];
-                    cell.className = `desk-slot h-24 rounded-2xl border-2 flex flex-col items-center justify-center transition-all shadow-sm ${isDesignMode ? 'border-blue-400 bg-blue-50 desk-design-mode' : 'bg-white border-slate-300 desk-active'}`;
+                    cell.className = `desk-slot h-24 rounded-2xl border-2 flex flex-col items-center justify-center transition-all shadow-sm ${isDesignMode ? 'desk-design-mode border-orange-400 bg-orange-50' : 'bg-white border-slate-300 desk-active'}`;
                     
                     if (student) {
                         cell.classList.remove('border-slate-300');
                         cell.classList.add('border-indigo-500', 'shadow-md');
                         cell.innerHTML = `
                             <div class="flex items-center gap-1 mb-1">
-                                ${student.personality === 'introvert' ? '<span class="w-2 h-2 bg-amber-400 rounded-full"></span>' : ''}
+                                ${student.personality === 'introvert' ? '<span class="w-2 h-2 bg-amber-400 rounded-full" title="내향형"></span>' : ''}
                                 <span class="text-[9px] text-slate-400">#${student.id}</span>
                             </div>
                             <span class="font-bold text-slate-800 text-lg leading-none">${student.name}</span>
@@ -325,12 +398,12 @@
                             </div>
                         `;
                     } else {
-                        cell.innerHTML = isDesignMode ? '<span class="text-blue-400 text-[10px]">책상</span>' : '<span class="text-slate-300 text-[10px]">빈 책상</span>';
+                        cell.innerHTML = isDesignMode ? '<span class="text-orange-500 text-[10px] font-bold">책상</span>' : '<span class="text-slate-300 text-[10px]">빈 책상</span>';
                     }
                     cell.onclick = () => isDesignMode ? toggleCell(i) : openPlacement(i);
                 } else {
-                    cell.className = `h-24 border border-transparent rounded-2xl flex items-center justify-center transition-all ${isDesignMode ? 'border-dashed border-slate-200 hover:border-blue-300 desk-design-mode' : ''}`;
-                    if (isDesignMode) cell.innerHTML = '<span class="text-slate-200 text-[10px]">설치</span>';
+                    cell.className = `h-24 border border-transparent rounded-2xl flex items-center justify-center transition-all ${isDesignMode ? 'border-dashed border-slate-300 hover:border-orange-300 desk-design-mode bg-white/50' : ''}`;
+                    if (isDesignMode) cell.innerHTML = '<span class="text-slate-300 text-[10px]">설치</span>';
                     cell.onclick = () => isDesignMode ? toggleCell(i) : null;
                 }
                 if (displayMap && displayMap[i]) cell.classList.add('shuffling');
@@ -340,11 +413,11 @@
         }
 
         function toggleCell(idx) {
-            if (activeDeskIndices.includes(idx)) {
+            if (!activeDeskIndices.includes(idx)) {
+                activeDeskIndices.push(idx);
+            } else {
                 activeDeskIndices = activeDeskIndices.filter(i => i !== idx);
                 delete seatMap[idx];
-            } else {
-                activeDeskIndices.push(idx);
             }
             renderCanvas();
         }
@@ -377,22 +450,28 @@
 
         function smartArrange() {
             if (activeDeskIndices.length === 0) return;
+            
             let pool = [...students].sort(() => Math.random() - 0.5);
             seatMap = {};
+            
             const highs = pool.filter(s => s.level === 'high');
             const others = pool.filter(s => s.level !== 'high');
+            
             let deskPool = [...activeDeskIndices].sort((a,b) => a - b);
+            
             let highIdx = 0;
             for (let i = 0; i < deskPool.length && highIdx < highs.length; i += 2) {
                 seatMap[deskPool[i]] = highs[highIdx++];
                 deskPool[i] = -1; 
             }
+            
             let otherIdx = 0;
             deskPool.forEach(dIdx => {
                 if (dIdx !== -1 && otherIdx < others.length) {
                     seatMap[dIdx] = others[otherIdx++];
                 }
             });
+            
             renderCanvas();
         }
 
@@ -430,7 +509,6 @@
             }, interval);
         }
 
-        // 화면 전환: 관리자 -> 학생용
         function switchToStudentView() {
             isStudentView = true;
             const teacherView = document.getElementById('teacherView');
@@ -443,22 +521,16 @@
             setTimeout(() => {
                 teacherView.classList.add('hidden');
                 studentView.classList.remove('hidden');
-                
-                // 그리드 컨테이너를 학생 화면 타겟으로 이동
                 gridTarget.appendChild(classroomContainer);
                 classroomContainer.classList.add('scale-105');
                 legend.classList.add('hidden'); 
-                
-                // 학생들에게는 빈 책상으로 먼저 보여줌
                 renderCanvas(new Array(64).fill(null)); 
-                
                 setTimeout(() => {
                     studentView.classList.replace('opacity-0', 'opacity-100');
                 }, 50);
             }, 400);
         }
 
-        // 화면 전환: 학생용 -> 관리자
         function switchToTeacherView() {
             isStudentView = false;
             const teacherView = document.getElementById('teacherView');
@@ -472,19 +544,13 @@
             setTimeout(() => {
                 studentView.classList.add('hidden');
                 teacherView.classList.remove('hidden');
-                
-                // 그리드 컨테이너를 다시 선생님 관리자 화면으로 복귀
                 teacherGridParent.appendChild(classroomContainer);
                 classroomContainer.classList.remove('scale-105');
                 legend.classList.remove('hidden');
-                
-                // 랜덤 버튼 초기화
                 btn.innerText = "🎲 랜덤으로 자리 이동!";
                 btn.classList.remove('from-emerald-500', 'to-teal-500');
                 btn.classList.add('from-rose-500', 'to-amber-500');
-
-                renderCanvas(); // 원래 배치 다시 렌더링
-
+                renderCanvas();
                 setTimeout(() => {
                     teacherView.classList.replace('opacity-0', 'opacity-100');
                 }, 50);
